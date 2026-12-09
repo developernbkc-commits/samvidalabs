@@ -25,7 +25,8 @@ const publicHeaders = {
   'Cache-Control': 'private, no-store, max-age=0',
   'Netlify-CDN-Cache-Control': 'no-store',
   'Cross-Origin-Resource-Policy': 'same-origin',
-  'Referrer-Policy': 'no-referrer',
+  // Same-origin form POSTs need a usable Origin header for login and logout.
+  'Referrer-Policy': 'same-origin',
   'X-Content-Type-Options': 'nosniff',
   'X-Robots-Tag': 'noindex, nofollow, noarchive',
   'Content-Security-Policy': "frame-ancestors 'none'; base-uri 'self'; form-action 'self'",
