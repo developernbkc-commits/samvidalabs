@@ -15,6 +15,7 @@ const deriveReportKey = promisify(scrypt);
 const compress = promisify(gzip);
 const hostname = 'reports.zubrex.zb-review-2026-12-09-r04.samvidalabs.com';
 const origin = `https://${hostname}`;
+const signOutDestination = 'https://samvidalabs.com/';
 const functionPath = '/.netlify/functions/zubrex-report';
 const sessionCookieName = '__Host-zubrex-report';
 const sessionLifetime = 4 * 60 * 60;
@@ -170,7 +171,11 @@ async function serveFile(event, path, reportKey, headOnly) {
   const isHtml = file.contentType.startsWith('text/html');
   const useGzip = isHtml && acceptGzip(event);
   const headers = { 'Content-Type': file.contentType };
-  if (isHtml) headers.Vary = 'Accept-Encoding';
+  if (isHtml) {
+    headers.Vary = 'Accept-Encoding';
+    // Chromium also applies form-action to the redirect after a form POST.
+    headers['Content-Security-Policy'] = `${publicHeaders['Content-Security-Policy']} ${signOutDestination}`;
+  }
   if (useGzip) headers['Content-Encoding'] = 'gzip';
   if (headOnly) return reply(200, '', headers);
 
@@ -203,7 +208,7 @@ exports.handler = async function handler(event) {
   try {
     if (path === '/logout' && (method === 'POST' || method === 'GET')) {
       if (!sameOriginAction(event)) return reply(403);
-      return redirect('https://samvidalabs.com/', { 'Set-Cookie': cookie('', 0) });
+      return redirect(signOutDestination, { 'Set-Cookie': cookie('', 0) });
     }
     if (path === '/login' && method === 'POST') return await login(event);
     if (method !== 'GET' && !headOnly) return reply(405, '', { Allow: 'GET, HEAD' });
